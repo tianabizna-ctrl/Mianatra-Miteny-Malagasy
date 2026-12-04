@@ -255,6 +255,11 @@ window.Salama = window.Salama || {};
   function speak(text, options) {
     if (!text) return false;
     var opts = options || {};
+    if (humanOnly()) {
+      var humanClip = getCustomAudio('', text);
+      if (humanClip) { play(humanClip, opts); return true; }
+      return missingRecording(opts);
+    }
     if (!opts.forceSynth) {
       var recorded = clipForText(text);
       if (recorded) {
@@ -1025,7 +1030,7 @@ window.Salama = window.Salama || {};
       try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
       if (inFrame) {
         var shortSlug = String(key).replace(/^(word|phrase):/, '');
-        var fullTabUrl = location.origin + location.pathname + '?v=4.6.2#/record/' + encodeURIComponent(shortSlug);
+        var fullTabUrl = location.origin + location.pathname + '#/record/' + encodeURIComponent(shortSlug);
         try { window.open(fullTabUrl, '_blank', 'noopener'); } catch (e2) {}
         if (S.ui && S.ui.toast) {
           S.ui.toast('Preview frame blocked microphone — opened Recorder in a new tab so your mic works!');
@@ -1224,6 +1229,7 @@ window.Salama = window.Salama || {};
 
   function defaultClipFor(id) {
     if (!id) return null;
+    if (humanOnly()) return null;
     var cleanId = String(id).replace(/^dlg:/, '').replace(/:/g, '-');
     var maps = recordingsFor();
     var raw = maps.words[id] || maps.phrases[id] || maps.lines[id] || maps.lines[cleanId] || null;
@@ -1252,6 +1258,7 @@ window.Salama = window.Salama || {};
         if (parts[0] === 'dlg' && parts.length >= 3) {
           var lineId = parts[1] + '-' + parts[2];
           if (customClips[lineId]) return customClips[lineId];
+          if (humanOnly()) return null;
           var maps = recordingsFor();
           var rawLine = maps.lines[lineId] || null;
           if (rawLine) return swapVoicePath(rawLine, maps.useMms);
@@ -1261,16 +1268,24 @@ window.Salama = window.Salama || {};
         if (byId) return byId;
       }
     }
-    if (nm && EXTRA_TEXT_CLIPS[nm]) return EXTRA_TEXT_CLIPS[nm];
+    if (!humanOnly() && nm && EXTRA_TEXT_CLIPS[nm]) return EXTRA_TEXT_CLIPS[nm];
     return null;
   }
 
-  /** Speak one vocabulary entry: custom recording first, OpenAI Coral/Sage/Ash if configured, rendered clip, fallback voice. */
+  function humanOnly() { return (prefs().recordedVoice || 'human') === 'human'; }
+  function missingRecording(options) {
+    if (S.ui && !(options && options.quiet)) S.ui.toast('No recording yet. Use Record My Voice to add this phrase.');
+    if (options && options.onError) options.onError();
+    return false;
+  }
+
+  /** The owner's recordings take priority. AI is available only if explicitly selected. */
   function speakWord(word, options) {
     if (!word) return false;
     var file = defaultClipFor(word.id);
     var custom = getCustomAudio('word:' + word.id, word.mg) || getCustomAudio(word.id, word.mg);
     if (custom && play(custom, Object.assign({}, options || {}, { fallbackUrl: file }))) return true;
+    if (humanOnly()) return missingRecording(options);
     if (isOpenAIVoiceSelected()) {
       var ed = (S.core && S.core.getEdit) ? S.core.getEdit('word:' + word.id) : null;
       if (synthesizeOpenAIClip('word:' + word.id, word.mg, word.pron, ed && ed.note, options, file)) return true;
@@ -1289,6 +1304,7 @@ window.Salama = window.Salama || {};
     var file = defaultClipFor(id);
     var custom = getCustomAudio(id, word && word.mg);
     if (custom && play(custom, Object.assign({}, options || {}, { fallbackUrl: file }))) return true;
+    if (humanOnly()) return missingRecording(options);
     if (isOpenAIVoiceSelected() && word) {
       var ed = (S.core && S.core.getEdit) ? (S.core.getEdit('word:' + id) || S.core.getEdit('phrase:' + id)) : null;
       if (synthesizeOpenAIClip('id:' + id, word.mg, word.pron, ed && ed.note, options, file)) return true;
@@ -1317,6 +1333,7 @@ window.Salama = window.Salama || {};
         if (srcCustom && play(srcCustom, Object.assign({}, options || {}, { fallbackUrl: file }))) return true;
       }
     }
+    if (humanOnly()) return missingRecording(options);
     if (isOpenAIVoiceSelected()) {
       var entry = (S.core && S.core.entryForKey) ? S.core.entryForKey(dlgKey) : null;
       var ed = (S.core && S.core.getEdit) ? S.core.getEdit(dlgKey) : null;
@@ -1332,9 +1349,10 @@ window.Salama = window.Salama || {};
   /** Play a recorded file (mp3 or data URL). Returns the audio element. */
   function play(url, handlers) {
     var h = handlers || {};
+    if (humanOnly() && /(?:audio_abidi\/|media\/audio\/(?:words|phrases|lines)\/)/.test(url || '')) return missingRecording(h);
     stopAll();
     var isData = url && (url.indexOf('data:') === 0 || url.indexOf('blob:') === 0);
-    var versionedUrl = (!isData && url && url.indexOf('?') === -1) ? url + '?v=4.6.2' : url;
+    var versionedUrl = (!isData && url && url.indexOf('?') === -1) ? url + '?v=' + (window.SALAMA_VERSION || 'dev') : url;
     var audio = new Audio(versionedUrl);
     currentAudio = audio;
     markButton(h.node);
@@ -1349,15 +1367,16 @@ window.Salama = window.Salama || {};
       currentAudio = null;
       var cleanRel = String(url || '').split('?')[0];
       if (!h._retriedRaw && cleanRel.indexOf('media/audio_custom/') === 0) {
-        var rawRetryUrl = 'https://raw.githubusercontent.com/tianabizna-ctrl/Mianatra-Miteny-Malagasy/main/APP/' + cleanRel + '?v=4.6.2';
+        var rawRetryUrl = 'https://raw.githubusercontent.com/tianabizna-ctrl/Mianatra-Miteny-Malagasy/main/APP/' + cleanRel + '?v=' + (window.SALAMA_VERSION || 'dev');
         play(rawRetryUrl, Object.assign({}, h, { _retriedRaw: true }));
         return;
       }
-      if (!h._retriedFallback && h.fallbackUrl && h.fallbackUrl !== url) {
+      if (!humanOnly() && !h._retriedFallback && h.fallbackUrl && h.fallbackUrl !== url) {
         play(h.fallbackUrl, Object.assign({}, h, { _retriedFallback: true }));
         return;
       }
       clearButton();
+      if (humanOnly() && S.ui) S.ui.toast('This recording could not play. Try again or record it in Voice Recorder Studio.');
       if (h.onError) h.onError();
     }
     audio.addEventListener('ended', function () {
@@ -1377,6 +1396,10 @@ window.Salama = window.Salama || {};
 
   /** The voice that will actually be used, for Settings. */
   function voiceReport() {
+    if (humanOnly()) return {
+      name: 'My Recorded Voice', lang: 'mg', fallbackName: null, adapted: false,
+      note: 'Your recordings play first. Phrases without a recording stay silent until recorded. Native-speaker review is in progress; AI audio is not used in this mode.'
+    };
     var rv = prefs().recordedVoice || 'abidi';
     var recVoice = rv === 'mms'
       ? 'Meta MMS — Malagasy TTS (16 kHz)'
@@ -1395,7 +1418,7 @@ window.Salama = window.Salama || {};
       adapted: isOpenAIVoiceSelected(),
       note: isOpenAIVoiceSelected()
         ? 'Using ' + recVoice + ' via Hercules AI Gateway / OpenAI endpoint (say "o" like "oo", drop the final vowel softly, and stress the capitalized syllable), with automatic fallback to recorded Abidi neural clips.'
-        : 'All 2,198 dictionary words, 712 phrases, and 196 dialogue lines use recorded Malagasy neural speech (' + recVoice + ').'
+         : 'AI-generated Malagasy audio, with learner-recording support. Your recordings play first. AI-audio review is incomplete.'
     };
   }
 
@@ -1413,6 +1436,7 @@ window.Salama = window.Salama || {};
     customAudioCount: customAudioCount,
     toggleMicRecording: toggleMicRecording,
     stopMicRecording: stopMicRecording,
+    isRecording: function () { return Boolean(activeRecorder && activeRecorder.state === 'recording'); },
     downloadCustomWav: downloadCustomWav,
     exportCustomAudioBundle: exportCustomAudioBundle,
     importCustomAudioBundle: importCustomAudioBundle,

@@ -46,7 +46,9 @@ possessive form. In subject position use `isika` when appropriate. Likewise,
 do not reinterpret reduplication as a universal comparative, or apply the active
 `m-/n-/h-` tense pattern mechanically to patient-voice verbs.
 
-The new course material has not been certified through native-speaker review.
+The owner is a native Malagasy speaker and review is in progress, not complete.
+Written Malagasy and pronunciation transcriptions are partially reviewed; AI-audio
+review remains incomplete. No whole-course certification is implied.
 Corrections belong in `study_curriculum.py`; the data is reproducible.
 
 The existing dataset already has its Official Malagasy conversion applied.
@@ -100,10 +102,12 @@ New lesson sentences have no new generated or native-speaker recordings.
 The recording-studio link targets an existing dictionary word, not an invented
 free-form recording feature.
 
-The full new dataset and UI are small enough to precache on install. Service
-worker `salama-v4.6.6` matches versioned asset requests against the shell cache
-offline. Uncached non-navigation assets return an error, not HTML disguised as
-JavaScript or audio. Recorded audio retains the app's cache-on-play behaviour.
+The worker precaches core assets plus optional screens independently. Its cache
+version comes from generated `APP/version.js`, sourced from `VERSION`. Secondary
+views load on demand and work offline if cached. Updates activate only when the
+learner accepts the prompt; existing cached audio is carried forward. Uncached
+non-navigation assets return errors, not HTML. My Recorded Voice is the default;
+missing human recordings never silently fall back to AI.
 
 ## Extract and rebuild
 
@@ -171,8 +175,7 @@ offline shell assets. JS checks cover completion, drafts, drills, filters,
 escaping, reload, import/reset and legacy backups. The existing smoke suite also
 renders every new lesson activity.
 
-The unchanged base checks have pre-existing failures: `validate_content.py`
-expects string pronunciations but encounters list-valued pronunciations; three
-`test_pronunciation.py` assertions disagree with the current stress table and
-conflict list. `check_parity.py` passes. These are not repaired by rebuilding the
-base dataset or relaxing the new content gates.
+The base validator now normalises the legacy (hint, source) tuple format in memory
+and distinguishes reviewed hints from generated hints. Pronunciation checks cover
+the existing reduplicated imperative stress override and current conflict list.
+No base dataset rebuild is needed. CI runs both base and extension checks.

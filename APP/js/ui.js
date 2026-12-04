@@ -150,11 +150,11 @@ window.Salama = window.Salama || {};
                 (opts.line ? ' data-line="' + esc(opts.line) + '"' : '');
     var recKey = resolveEditKey(text, opts) || (opts.wordId ? 'word:' + opts.wordId : (opts.line ? 'dlg:' + opts.line : ''));
     var hasCustom = Boolean(S.speech && S.speech.hasCustomAudio && S.speech.hasCustomAudio(recKey, text));
-    var label = opts.label || (hasCustom ? 'Hear My Voice' : 'Hear it');
+    var label = hasCustom ? 'Hear My Voice' : (opts.label || 'Hear it');
     var showEdit = Boolean(S.core && S.core.state && S.core.state.prefs && S.core.state.prefs.showInlineEdit);
     var editKey = showEdit ? recKey : '';
     var recBtn = recKey
-      ? '<button class="icon-btn rec-btn" type="button" data-mic-record="' + esc(recKey) + '" style="border-color:#c93b2b;color:#c93b2b;font-weight:700" title="Record your voice for this word">\u25CF<span>' + (hasCustom ? 'Re-record' : 'Record') + '</span></button>' +
+      ? '<button class="icon-btn rec-btn" type="button" data-mic-record="' + esc(recKey) + '" style="border-color:#c93b2b;color:#c93b2b;font-weight:700" title="Record your voice for this word">\u25CF<span>' + (hasCustom ? 'Re-record My Voice' : 'Record My Voice') + '</span></button>' +
         (hasCustom ? '<button class="icon-btn" type="button" data-mic-download="' + esc(recKey) + '" title="Download your .wav recording">\u2B07<span>.wav</span></button>' : '')
       : '';
     var editBtn = editKey
@@ -447,7 +447,7 @@ window.Salama = window.Salama || {};
     if (slow) { options.syllables = true; options.slow = true; }
 
     if (!speech.ttsAvailable() && !hasClip(node)) {
-      toast('No speech voice is available in this browser.');
+      toast('No recording yet. Use Record My Voice to add this phrase.');
       return true;
     }
     var wordId = node.getAttribute('data-word-id');

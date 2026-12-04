@@ -158,15 +158,15 @@
       '<div class="panel">' +
         '<div class="setting">' +
           '<div>' +
-            '<div class="k">My Recorded Voice (Embedded Native Malagasy Audio)</div>' +
-            '<div class="h">This site uses your own recorded Malagasy voice embedded directly across lessons, words, phrases, dialogues, and roleplays. Whenever you record a word or sentence once, your voice is automatically propagated everywhere that word or phrase appears across all 12 weeks.</div>' +
+            '<div class="k">My Recorded Voice</div>' +
+            '<div class="h">Your recordings play first across lessons, words, phrases, dialogues and roleplays. In the default recording-only mode, phrases you have not recorded stay silent. Record once to reuse the clip wherever the same text appears.</div>' +
           '</div>' +
           '<div class="chips" style="margin:0">' +
-            '<span class="chip active">\u2713 My Recorded Voice (Active)</span>' +
+             '<button class="chip" type="button" data-recorded-voice="human" aria-pressed="' + (prefs.recordedVoice === 'human' ? 'true' : 'false') + '">My Recorded Voice only</button>' +
           '</div>' +
         '</div>' +
         '<p class="setting-note" style="margin-top:12px">' +
-          'Your embedded voice recordings play automatically on every device without needing any external setup. You can record or update any word, phrase, or dialogue line directly on its card or in the Voice Recorder Studio.' +
+          'New recordings are saved in this browser. Export them from Voice Recorder Studio to keep a backup or move them to another device. Only recordings included in the published app are available to everyone. Record or update words and sentences on their cards or in the studio.' +
         '</p>' +
         '<p class="setting-note">On an iPhone or iPad the side switch silences the device voice ' +
           'but not recorded audio. If a word is silent and a lesson recording is not, check that switch.</p>' +
@@ -180,6 +180,13 @@
             ui.icon('volume') + 'Hear “Misaotra betsaka”</button>' +
         '</div>' +
       '</div>' +
+
+      '<section class="panel"><h2>Review in progress</h2>' +
+        '<p>The app owner is a native Malagasy speaker and is reviewing the material. This review is not yet complete.</p>' +
+        '<ul><li>Written Malagasy: partially reviewed; corrections continue.</li>' +
+        '<li>Pronunciation transcriptions: partially reviewed; unverified hints remain approximate.</li>' +
+        '<li>AI audio: review incomplete. AI-generated Malagasy audio, with learner-recording support, remains in the asset library; the default mode uses your recordings only.</li></ul>' +
+        '<p>' + ui.esc(report.note) + '</p></section>' +
 
       '<h2>Your data</h2>' +
       '<div class="panel">' +
@@ -258,7 +265,7 @@
       '<h2>About</h2>' +
       '<div class="panel">' +
         '<p><strong>Salama!</strong> — part of the Vahiny Mianatra Malagasy project. ' +
-          'Learn Official Malagasy through a 12-week course, ' + core.data.vocabulary.length + ' dictionary entries and 61 skill lessons. Version 4.6.6.</p>' +
+          'Learn Official Malagasy through a 12-week course, ' + core.data.vocabulary.length + ' dictionary entries and 61 skill lessons. Version ' + window.SALAMA_VERSION + '.</p>' +
         '<p>Build confidence with beginner and intermediate lessons, advanced grammar, and everyday reading, writing, listening and speaking practice.</p>' +
       '</div>' +
       '</div>';
@@ -273,8 +280,7 @@
     var cur = Boolean(core.state.prefs.showInlineEdit);
     var nextVal;
     if (mode === 'on') {
-      // If already ON and user clicks "Edit: ON" expecting it to toggle off, toggle it off!
-      nextVal = cur ? false : true;
+      nextVal = true;
     } else if (mode === 'off') {
       nextVal = false;
     } else if (typeof mode === 'boolean') {
@@ -360,7 +366,7 @@
       if (recBtn) {
         var v = recBtn.getAttribute('data-recorded-voice');
         core.setPref('recordedVoice', v);
-        ui.toast('Voice set to ' + v + '.');
+        ui.toast(v === 'human' ? 'Using My Recorded Voice only.' : 'Voice set to ' + v + '.');
         rerender();
         return;
       }

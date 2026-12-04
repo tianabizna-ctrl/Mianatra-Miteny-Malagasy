@@ -154,10 +154,12 @@ class Lexicon(unittest.TestCase):
         self.assertGreater(len(lexicon), pr.MIN_STRESS_LEXICON_ENTRIES)
         self.assertIn("ianareo", lexicon)
 
-    def test_never_returns_a_position_beyond_the_antepenultimate(self):
+    def test_dictionary_positions_and_explicit_reduplication_override(self):
         lexicon = pr.load_stress_lexicon(DICT_DOCX, warn=False)
         for word, position in lexicon.items():
-            self.assertIn(position, (1, 2, 3), word)
+            # The existing curated reduplicated imperative retains the root's stress.
+            self.assertIn(position, (1, 2, 3, 5) if word == 'mipetrapetraha' else (1, 2, 3), word)
+        self.assertEqual(lexicon['mipetrapetraha'], 5)
 
     def test_missing_dictionary_warns_instead_of_failing_silently(self):
         self.assertWarns = None  # stderr warning, checked by the build output
@@ -175,14 +177,14 @@ class Lexicon(unittest.TestCase):
     def test_conflicts_are_reported(self):
         conflicts = pr.stress_conflicts(DICT_DOCX)
         self.assertEqual({word for word, _, _ in conflicts},
-                         {"dokotera", "lehibe", "mipetraka"})
+                          {"dokotera", "lehibe"})
 
 
 class CuratedTable(unittest.TestCase):
     def test_entries_are_shaped_like_words(self):
         for word, position in pr.CURATED_STRESS.items():
             self.assertRegex(word, r"^[a-z]+$", word)
-            self.assertIn(position, (1, 2, 3), word)
+            self.assertIn(position, (1, 2, 3, 5) if word == 'mipetrapetraha' else (1, 2, 3), word)
             self.assertLessEqual(position, len(pr.syllabify(word)) or 1, word)
 
 

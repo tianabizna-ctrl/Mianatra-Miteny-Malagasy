@@ -85,6 +85,7 @@ const documentStub = {
 };
 
 const storage = {};
+const playedAudio = [];
 const localStorageStub = {
   getItem(key) { return Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null; },
   setItem(key, value) { storage[key] = String(value); },
@@ -104,10 +105,13 @@ const sandbox = {
   Intl, Promise,
   URL: { createObjectURL() { return 'blob:stub'; }, revokeObjectURL() {} },
   Blob: function Blob() {},
-  Audio: function Audio() {
+  Audio: function Audio(url) {
+    this.url = url;
+    this.handlers = {};
+    playedAudio.push(this);
     this.play = function () { return { catch() {} }; };
     this.pause = function () {};
-    this.addEventListener = function () {};
+    this.addEventListener = function (type, handler) { this.handlers[type] = handler; };
     this.paused = true;
   },
   FileReader: function FileReader() {},
@@ -127,6 +131,7 @@ const context = vm.createContext(sandbox);
 
 /* ---------------- load the app in the browser's script order ---------------- */
 const files = [
+  'version.js',
   'data/content.js',
   'data/study.js',
   'js/core.js',
@@ -146,6 +151,7 @@ const files = [
   'js/views/progress.js',
   'js/views/settings.js',
   'js/views/record.js',
+  'js/views/board.js',
   'app.js'
 ];
 
@@ -202,7 +208,8 @@ const routes = [
   ['edit', ['edit']],
   ['progress', ['progress']],
   ['settings', ['settings']],
-  ['record studio', ['record']]
+  ['record studio', ['record']],
+  ['teaching board', ['board']]
 ];
 
 for (const [label, parts] of routes) {
@@ -376,7 +383,7 @@ attempt('settings flow', () => {
   const aboutHtml = S.views.settings.render().split('<h2>About</h2>')[1] || '';
   const aboutText = aboutHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const aboutWanted = 'Salama! — part of the Vahiny Mianatra Malagasy project. '
-    + 'Learn Official Malagasy through a 12-week course, ' + S.core.data.vocabulary.length + ' dictionary entries and 61 skill lessons. Version 4.6.6. '
+    + 'Learn Official Malagasy through a 12-week course, ' + S.core.data.vocabulary.length + ' dictionary entries and 61 skill lessons. Version ' + sandbox.SALAMA_VERSION + '. '
     + 'Build confidence with beginner and intermediate lessons, advanced grammar, and everyday reading, writing, listening and speaking practice.';
   if (aboutText !== aboutWanted) {
     problems.push('settings: About text is not the copy on file\n  got:  ' + aboutText + '\n  want: ' + aboutWanted);
@@ -437,6 +444,27 @@ attempt('manual edit & official malagasy flow', () => {
   if (hasTsm) problems.push('official_malagasy: Tsimihety entry still present in vocabulary');
 });
 
+attempt('human voice never silently falls back to AI', () => {
+  S.core.setPref('recordedVoice', 'human');
+  const missing = S.core.data.vocabulary.find(w => !S.speech.hasCustomAudio('word:' + w.id, w.mg));
+  const before = playedAudio.length;
+  S.speech.speakWord(missing);
+  S.speech.speak('this phrase has never been recorded');
+  if (playedAudio.length !== before) problems.push('human mode used audio for an unrecorded phrase');
+  S.speech.speakWordId('salama');
+  const clip = playedAudio[playedAudio.length - 1];
+  if (!clip || !clip.url.includes('audio_custom/salama.wav')) problems.push('human recording was not used');
+  clip.handlers.error();
+  const rawRetry = playedAudio[playedAudio.length - 1];
+  if (rawRetry !== clip) rawRetry.handlers.error();
+  if (playedAudio.slice(before).some(a => /audio_abidi|media\/audio\/(words|phrases|lines)/.test(a.url))) {
+    problems.push('failed human recording switched to AI');
+  }
+  if (!S.ui.speakButtons('Salama!', {wordId:'salama', label:'Listen'}).includes('Hear My Voice')) {
+    problems.push('Listen label hid Hear My Voice');
+  }
+});
+
 /* ---------------- report ---------------- */
 if (problems.length) {
   console.error('SMOKE FAILED (' + problems.length + ')');
@@ -444,4 +472,4 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('smoke OK: ' + routes.length + ' routes rendered and mounted, ' +
-            'speech layer and six interaction flows exercised');
+            'speech layer, editing and recording-only playback exercised');

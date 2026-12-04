@@ -5,10 +5,11 @@ course, intermediate practice and advanced grammar. No build step, no runtime
 dependencies, no server logic.
 
 <!-- counts:start -->
-**Current build:** 2198 dictionary entries, 712 phrases, 33 dialogues, 27 grammar topics, 155 culture notes, 36 sessions over 12 weeks. Pronunciation is written for 100% of words and phrases.
+**Current build:** 2198 dictionary entries, 712 phrases, 69 dialogues, 27 grammar topics, 154 culture notes, 36 sessions over 12 weeks. Pronunciation hints are included where available; review is in progress.
 <!-- counts:end -->
 
-The block above is written by `RESEARCH/build_app_data.py`; do not edit it by hand.
+The block above is refreshed by `RESEARCH/release.py` from the existing content
+pack; do not edit its counts by hand or regenerate the base pack to update them.
 
 ## Run it
 
@@ -18,13 +19,14 @@ python3 -m http.server 8788
 # open http://127.0.0.1:8788
 ```
 
-Opening `index.html` directly also works; only the offline cache needs `http(s)`.
+Serve with HTTP on localhost or HTTPS when published. Direct file opening is not
+supported by the on-demand view loader. Microphone recording needs HTTPS or localhost.
 
 ## Screens
 
 | Route | What it does |
 |---|---|
-| `#/today` | The next session (with its dialogue preview) and the due review count |
+| `#/today` | Start/continue, one goal, one pronunciation activity and progress |
 | `#/course`, `#/course/3` | The 12-week outline and one week's three sessions |
 | `#/learn`, `#/learn/intermediate`, `#/learn/advanced` | 61 Official Malagasy lessons across three pathways |
 | `#/skills/grammar` etc. | Grammar, verb forms, reading, writing, drills, listening and speaking |
@@ -36,6 +38,9 @@ Opening `index.html` directly also works; only the offline cache needs `http(s)`
 | `#/dialogue/:id` | One dialogue transcript, line by line audio |
 | `#/progress` | Sessions, weeks, word counts, quiz history |
 | `#/settings` | Text size, speaking speed, voice, syllable mode, export/restore and reset |
+| `#/record` | Record My Voice, Hear My Voice, uploads and voice backups |
+| `#/edit` | Correct Malagasy writing and pronunciation transcriptions |
+| `#/board` | Teaching board with saved writing, drawing and lesson guide |
 
 ## Files
 
@@ -76,38 +81,37 @@ Repairs are reported on every build (gloss segments fixed, phrases dropped, pron
 
 ## Audio
 
-Three layers, tried in this order:
+**My Recorded Voice is the default**, including a one-time migration for existing
+users. Your recordings take priority. Missing/failed recordings do not fall back to
+AI. Record My Voice and Hear My Voice remain on word and dialogue cards and in the
+Voice Recorder Studio. New recordings are saved locally; download the voice bundle
+for backup. Hosted recordings are available to other learners after publication;
+configured GitHub sync attempts publication but does not guarantee it succeeded.
 
-1. **A rendered Malagasy clip** — `media/audio/words/`, `phrases/` and `lines/`, written
-   by `RESEARCH/render_audio.py` from Meta's MMS Malagasy model. This build ships
-   **2,466 word clips, 711 phrase clips and 196 dialogue-line clips** (~19 MB, mono
-   mp3, cached on first play by the service worker). This is the only layer that is real
-   Malagasy rather than an approximation, and it covers everything a session uses.
-2. **The best installed voice**, rewritten for that language: Malagasy `o` becomes
-   French `ou`, `j` becomes `dz`, `ao` becomes `ô`, and the word is handed over one
-   syllable at a time so a French voice neither nasalises `an/on/in` nor swallows a
-   final vowel. Voice order is `mg, fr, ro, it, es, pt, ca, en`; Romanian is ahead of
-   Italian because it pronounces `h` and has `ț` = [ts].
-3. **Session recordings** — the public-domain Peace Corps Malagasy Language Lessons in
-   `media/audio/` — are the reference for listening, and are always played as recorded.
+The legacy asset library contains **AI-generated Malagasy audio, with
+learner-recording support** (Abidi and Meta MMS). It is not fully reviewed native
+audio, and the default recording-only mode does not use it. Legacy AI/device-voice
+paths run only for an explicitly selected AI preference. Peace Corps recordings
+remain separately available as public-domain listening references.
 
-Every generated pronunciation is labelled *approx.* in the UI. Nothing has been checked
-by a native speaker yet: `RESEARCH/pron_qa.py` builds a review sheet for that, and
-`RESEARCH/PRONUNCIATION.md` records what is settled and what is still inference.
+The owner is a native Malagasy speaker and review is ongoing:
 
-Settings offers a slower rate, a per-word **Syllables** button, and a voice picker.
+| Material | Status |
+|---|---|
+| Written Malagasy | Partially reviewed; corrections continue |
+| Pronunciation transcriptions | Partially reviewed; unverified hints are approximate |
+| AI-generated audio | Review incomplete; not used in the default voice mode |
+
+An edited/checked transcription does not certify its audio. Settings → Editor Mode
+keeps inline edits and the lesson editor available. Export edits separately from
+recordings and progress. The teaching board has its own downloads and local save.
 
 ## Known limits
 
-* No phone, tablet or desktop ships an *installed* Malagasy voice (checked November
-  2026). 18 entries have no clip (their ids collide on a filename) and use the fallback.
-* The clips come from a statistical model, not a person: stress on long phrases and the
-  reading of abbreviations can still be wrong, and none of it has been checked by a
-  native speaker yet.
-* The adapter cannot reproduce `tr` [ʈʂ] / `dr` [ɖʐ] with a French voice, or French
-  final-syllable stress. Rendered clips solve this; nothing else does.
-* Stress is penultimate by default. Words where the hand table and the printed
-  dictionary disagree (currently 3) are listed in `RESEARCH/pron_qa.html`.
+* Voice coverage depends on which phrases the owner has recorded. Missing audio is
+  shown as needing a recording, rather than silently substituted with AI.
+* AI clips and foreign device voices can pronounce words incorrectly.
+* Written stress hints are learning aids, not a replacement for the teacher's voice.
 * Progress lives in `localStorage`. Settings → Export progress writes a backup file and
   Restore from file reads it back.
 
@@ -123,6 +127,17 @@ python3 RESEARCH/check_parity.py          # Python and JS adapters must agree
 node RESEARCH/smoke_app.js                # every screen renders and every handler runs
 ```
 
-Known baseline limits: the old content gate encounters list-valued pronunciation
-fields and three pronunciation tests disagree with the current stress table.
-The new extension checks are independent; Python/JS adapter parity passes.
+The legacy tuple pronunciation format is handled by the validator. Stress tests
+include the existing reduplicated-word override and current dictionary conflicts.
+All checks above are required by CI; passing them does not complete native review.
+
+## Release and deployment
+
+See [DEPLOYMENT.md](../DEPLOYMENT.md). `VERSION` is the release source;
+`python3 RESEARCH/release.py` synchronises both HTML entry points, version.js,
+manifest and documentation. `--check` prevents version drift in CI and Netlify.
+Only the worker cleans old Salama caches. Optional precache files fail independently;
+core failures retain the previous working release. Updates wait for **Update now**,
+keep cached audio and browser data, and do not reload during an active recording.
+
+<!-- release --> Release 4.7.0

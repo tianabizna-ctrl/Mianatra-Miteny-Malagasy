@@ -103,7 +103,7 @@ class StudyContentTests(unittest.TestCase):
         sw = (ROOT / "APP/sw.js").read_text()
         for file in ["fresh.html", "study.css", "data/study.js", "js/study-core.js", "js/views/study-hub.js", "js/views/study-lesson.js"]:
             self.assertIn("'./" + file + "'", sw)
-        self.assertIn("ignoreSearch: true", sw)
+        self.assertRegex(sw, r"ignoreSearch:\s*true")
 
     def test_course_is_product_branded_without_public_source_labels(self):
         self.assertNotIn("sourceCount", self.data)
@@ -116,8 +116,10 @@ class StudyContentTests(unittest.TestCase):
             self.assertNotRegex(html, r"(?i)\bbako\b|adapted|inspired")
             self.assertIn("your Official Malagasy learning companion", html)
             self.assertLess(html.index('src="data/study.js'), html.index('src="js/core.js'))
-            self.assertLess(html.index('src="js/views/study-lesson.js'), html.index('src="app.js'))
-            self.assertIn("salama-v4.6.8", html)
+            self.assertLess(html.index('src="version.js'), html.index('src="app.js'))
+            self.assertNotIn('src="js/views/study-lesson.js', html)
+            router = (ROOT / 'APP/app.js').read_text()
+            self.assertIn("study:'study-lesson'", router)
 
 
 if __name__ == "__main__":

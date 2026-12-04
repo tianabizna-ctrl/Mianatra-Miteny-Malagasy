@@ -1,6 +1,16 @@
 [build]
   publish = "."
-  command = "echo 'Salama! v4.3.8 static build ready'"
+  command = "python3 ../RESEARCH/release.py --check"
+
+[[headers]]
+  for = "/version.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/sw.js"

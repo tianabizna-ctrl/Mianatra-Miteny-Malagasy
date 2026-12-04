@@ -4,10 +4,12 @@ This is the note `pronunciation.py` cited twice before it existed. It records wh
 was actually consulted, what was inferred, and what is still unverified. Update it
 whenever a rule changes.
 
-**Status:** rules implemented and unit-tested; **2,466 word clips, 711 phrase clips and
-196 dialogue-line clips are rendered with Meta's MMS Malagasy model**, so the audio is
-Malagasy rather than a foreign voice. **No native speaker has reviewed any of it yet** —
-`pron_qa.html` and `SPEAKER_QUESTIONS.md` exist to fix exactly that.
+**Current status:** the owner is a native Malagasy speaker; review is in progress,
+not finished. Written Malagasy and pronunciation transcriptions are partially
+reviewed. AI-audio review remains incomplete. The default app now uses **My Recorded
+Voice**, with no silent AI fallback for missing recordings. Older Abidi/MMS clips
+are AI-generated assets, not native recordings. The model coverage numbers below
+describe the historical MMS build, not current human-recording coverage.
 
 ---
 
@@ -53,9 +55,9 @@ Malagasy rather than a foreign voice. **No native speaker has reviewed any of it
 
 ## 4. Known defects and open questions
 
-1. **Three words where the hand table and the printed dictionary disagree:**
+1. **Two words where the hand table and the printed dictionary disagree:**
    `dokotera` (hand: antepenult, dictionary: penult), `lehibe` (hand 3, dictionary 1),
-   `mipetraka` (hand 2, dictionary 3). The build prints these and `pron_qa.html` lists
+   `mipetraka` now agrees at position 3. The build prints conflicts and `pron_qa.html` lists
    them first. A native speaker should settle them; until then the hand table wins.
 2. **72 curated entries have never been heard.** They come from the sources above and
    from plausible reading of the dictionary, not from a speaker.
@@ -69,7 +71,7 @@ Malagasy rather than a foreign voice. **No native speaker has reviewed any of it
    therefore ships its own clips, rendered from `facebook/mms-tts-mlg` (VITS, CC-BY-NC
    4.0) — see §5b. The fallback voice remains for the ~5 % of entries with no clip.
 
-## 5b. The rendered audio (what the learner actually hears)
+## 5b. Historical rendered audio (not the current recording-only default)
 
 | | |
 |---|---|

@@ -7,6 +7,9 @@ window.Salama = window.Salama || {};
   'use strict';
 
   var C = window.CONTENT;
+  C.vocabulary.concat(C.phrases).forEach(function (item) {
+    if (Array.isArray(item.pron) && typeof item.pron[0] === 'string') item.pron = item.pron[0];
+  });
   var KEY = 'salama_state_v3';
   var LEGACY_KEY = 'salama_progress_v1';
 
@@ -25,7 +28,7 @@ window.Salama = window.Salama || {};
         rate: 0.82,
         syllables: false,
         showInlineEdit: false,
-        recordedVoice: 'abidi',
+        recordedVoice: 'human',
         voiceURI: '',
         direction: 'miteny',
         palette: 'miteny',
@@ -73,6 +76,11 @@ window.Salama = window.Salama || {};
   state.study = cleanStudy(state.study);
   state.streak = state.streak || { last: null, days: 0, visits: 0 };
   state.prefs = Object.assign(blank().prefs, state.prefs || {});
+  // Existing learners also get the owner's recording-only default once.
+  if (!state.prefs.humanVoiceDefault) {
+    state.prefs.recordedVoice = 'human';
+    state.prefs.humanVoiceDefault = true;
+  }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -763,6 +771,18 @@ window.Salama = window.Salama || {};
         root.style.removeProperty('--deep');
       }
       var f = FONTS[state.prefs.font] || FONTS.fraunces;
+      var fontUrls = {
+        gloock: 'family=Gloock&family=Instrument+Sans:wght@400;500;600;700',
+        young: 'family=Young+Serif&family=Work+Sans:wght@400;500;600;700',
+        bricolage: 'family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700'
+      };
+      if (fontUrls[state.prefs.font] && !document.getElementById('font-' + state.prefs.font)) {
+        var fontLink = document.createElement('link');
+        fontLink.id = 'font-' + state.prefs.font;
+        fontLink.rel = 'stylesheet';
+        fontLink.href = 'https://fonts.googleapis.com/css2?' + fontUrls[state.prefs.font] + '&display=swap';
+        document.head.appendChild(fontLink);
+      }
       root.style.setProperty('--f-display', f.display);
       root.style.setProperty('--f-body', f.body);
     }

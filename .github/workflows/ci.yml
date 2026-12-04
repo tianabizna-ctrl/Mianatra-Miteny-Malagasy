@@ -1,0 +1,29 @@
+name: Validate app and course
+on:
+  workflow_call:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 RESEARCH/release.py --check
+      - run: python3 RESEARCH/build_study_data.py
+      - run: git diff --exit-code -- APP/data/study.js
+      - run: python3 RESEARCH/test_study_content.py
+      - run: node RESEARCH/test_study.js
+      - run: python3 RESEARCH/validate_content.py
+      - run: python3 RESEARCH/test_pronunciation.py
+      - run: python3 RESEARCH/check_parity.py
+      - run: node RESEARCH/smoke_app.js
+      - run: node RESEARCH/test_release.js

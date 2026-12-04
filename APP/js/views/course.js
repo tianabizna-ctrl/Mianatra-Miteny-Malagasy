@@ -252,6 +252,7 @@
     return '<div class="view-narrow">' +
       '<h1>Course</h1>' +
       '<p class="lead">Twelve weeks to a first full conversation, then an intermediate and an advanced track that keep going.</p>' +
+      '<div class="btn-row"><button class="btn btn-secondary" id="syllabusMenuBtn" type="button" aria-expanded="false" aria-controls="headerSyllabusDrawer">Open full syllabus</button></div>' +
       tabBar(levelId) +
       (levelId === 'beginner' ? resumeCard() : '') +
       (levelId === 'beginner' && !week

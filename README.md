@@ -7,7 +7,7 @@ The 12-week, 36-session beginner course has 2,198 dictionary entries,
 with a bilingual Skills menu and saved reading, writing and drill progress.
 Static files only: no build step, no dependencies at runtime, no server logic.
 
-<sub>UI version 4.6.6 · November 2026 · part of the Vahiny Mianatra Malagasy project</sub>
+<sub>UI version 4.7.0 · December 2026 · part of the Vahiny Mianatra Malagasy project</sub>
 
 ## Run it
 
@@ -17,7 +17,8 @@ python3 -m http.server 8788
 # open http://127.0.0.1:8788
 ```
 
-Opening `APP/index.html` directly also works; only the offline cache needs `http(s)`.
+Serve the app over HTTP locally or HTTPS when published. Microphone recording needs
+HTTPS or localhost. Direct file opening is not supported by the on-demand loader.
 Install it from the browser menu to get an app icon and offline use.
 
 Open **Course → Explore learning levels**, or **Skills**. Learn Official Malagasy
@@ -25,23 +26,32 @@ through real-life situations, practical vocabulary and guided exercises.
 See [the integration guide](RESEARCH/COURSE_INTEGRATION.md) for the curriculum map,
 content maintenance, audio capabilities and validation.
 
-## Reviewed by a native speaker
+## Native-speaker review in progress
+
+The owner is a native Malagasy speaker and is reviewing the material, but has not
+finished. Written Malagasy and pronunciation transcriptions are partially reviewed.
+AI-audio review is incomplete. A checked entry is not certification of the whole
+course or of its audio. Editing text does not certify an audio clip.
 
 `PROOFREAD.html` is a review sheet (open it in a browser, no server needed) that
-lists all 3,843 Malagasy entries — sentences, phrases, words, grammar examples and
+lists Malagasy entries — sentences, phrases, words, grammar examples and
 notes — so a Malagasy speaker can mark ✔ / ✘ and type corrections. The export feeds
 `RESEARCH/apply_corrections.py`; approved entries lose the *(approx.)* label and show
 **✓ checked** in the app. See `RESEARCH/PROOFREADING.md`.
 
 ## Voices
 
-Every word, phrase and dialogue sentence is spoken by **Abidi**
-(abidi.artifisialy.mg), a Malagasy text-to-speech service — 3,377 clips, 28.6 MB.
-A native speaker judged it markedly better than the Meta MMS voice the app used
-before; the exceptions are pinned per entry in `RESEARCH/VOICE_MAP.json` (MMS reads
-*veloma* correctly). Twelve dialogue lines are placeholders copied from the source
-packs, not spoken Malagasy, and were deliberately left without a recording.
-`RESEARCH/ABIDI.md` has the details, the licence state and the note to the service.
+**My Recorded Voice is the default.** Your recorded voice plays first. Missing or
+failed recordings do not silently switch to AI. Use **Record My Voice**, **Hear My
+Voice**, and Settings → Editor Mode to correct Malagasy and pronunciation hints.
+Voice Recorder Studio supports uploads, individual downloads and recording bundles.
+New recordings stay in this browser; published recordings are available to learners.
+Configured GitHub sync can publish recordings, but check the result and keep backups.
+
+The repository also contains **AI-generated Malagasy audio, with learner-recording
+support** (Abidi and older Meta MMS clips). Those assets remain for explicit AI voice
+preferences; the default recording-only mode does not use them. They are not native
+recordings or fully reviewed audio. See `RESEARCH/ABIDI.md`.
 
 ## What is in here
 
@@ -73,33 +83,32 @@ python3 RESEARCH/validate_content.py     # content and pronunciation gates
 python3 RESEARCH/test_pronunciation.py   # 28 unit tests on the pronunciation rules
 python3 RESEARCH/check_parity.py         # Python and JavaScript adapters must agree
 node RESEARCH/smoke_app.js               # every screen renders, every handler runs
+node RESEARCH/test_release.js            # update consent and offline audio preservation
 ```
 
 Do not blindly run the older base-data generator: it does not yet reproduce all
-current session/voice customisations. The base content validator and three
-pronunciation assertions have known pre-existing failures; details are in the
-integration guide. The new course checks are separate.
+current session/voice customisations. The content validator now handles the legacy
+pronunciation tuple format, and the pronunciation tests cover the existing
+reduplicated-word stress override. Checks do not certify linguistic accuracy.
 
 ## Audio, honestly
 
-Three layers, tried in that order:
-
-1. **A rendered Malagasy clip** (`media/audio/words/<id>.mp3`,
-   `media/audio/lines/<dialogue>-<n>.mp3`) — spoken by Meta's MMS Malagasy model, so the
-   pronunciation is Malagasy, not an accent of French.
-2. **The best installed system voice**, with Malagasy rewritten into that language's
-   spelling (`o`→`ou`, `j`→`dz`, `ao`→`ô`) and delivered one syllable at a time.
-3. **The Peace Corps recordings**, which are the human reference for listening.
-
-Two things are still true and are stated in the app: no device ships an *installed*
-Malagasy voice, and **no native speaker has reviewed the pronunciation yet**. The review
-sheet for that is `RESEARCH/pron_qa.html`; the ten questions worth asking first are in
-`RESEARCH/SPEAKER_QUESTIONS.md`; the evidence behind every rule is in
-`RESEARCH/PRONUNCIATION.md`.
+Your recordings are the default listening material. Phrases not recorded yet need
+your voice; they do not switch to an AI clip. Legacy AI and device-voice code remains
+for explicitly selected AI preferences. Public-domain Peace Corps recordings remain
+separate reference material. Written hints are approximate until reviewed; see
+`RESEARCH/pron_qa.html` and `RESEARCH/PRONUNCIATION.md`.
 
 Licences: session audio is public domain (Peace Corps); rendered word and line audio is
 CC BY-NC 4.0 (Meta MMS) — free for personal, non-commercial use with attribution;
 traveler phrases and the guide are CC BY-SA 3.0 (Wikivoyage). Details in `APP/README.md`.
+
+## Release and deployment
+
+`VERSION` is the source of release numbers. Run `python3 RESEARCH/release.py` after
+bumping it, and `python3 RESEARCH/release.py --check` before publishing. CI validates
+the course and app. Netlify publishes `APP/`; an optional manual GitHub Pages
+workflow is included. See [DEPLOYMENT.md](DEPLOYMENT.md) for activation and backups.
 
 ## Licensing and technical references
 
@@ -108,3 +117,5 @@ Rasoloson's Malagasy–English dictionary (for stress marks), Wikivoyage's Malag
 phrasebook (CC BY-SA 3.0). Course publication permission is recorded in the
 integration guide. Original course PDFs, embedded recordings and full extracted
 text are not bundled into the public app.
+
+<!-- release --> Release 4.7.0

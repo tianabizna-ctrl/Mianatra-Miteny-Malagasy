@@ -22,6 +22,18 @@ data = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
 
 errors, warnings = [], []
 
+# Older generator versions serialized respell()'s (hint, source) pair as a list.
+# Normalise a copy for validation; do not regenerate or overwrite the owner's edits.
+for item in data['vocabulary'] + data['phrases']:
+    hint = item.get('pron')
+    if isinstance(hint, list) and len(hint) == 2 and isinstance(hint[0], str):
+        item['pron'], item['pron_source'] = hint
+    elif hint and not isinstance(hint, str):
+        errors.append(f"{item['id']}: invalid pronunciation shape")
+        item['pron'] = ''
+    if item.get('pron_verified') or item.get('pron_edited'):
+        item['pron_source'] = 'teacher'
+
 # ---- vocabulary -----------------------------------------------------------
 for w in data["vocabulary"]:
     if not w.get("mg") or not w.get("en"):

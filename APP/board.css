@@ -1,0 +1,49 @@
+/* Large, calm writing surfaces for teaching together. */
+.teaching-board { padding-bottom: 24px; }
+.board-heading, .board-starters { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+.board-heading h1 { margin: 4px 0 8px; }
+.board-heading p, .board-starters p { color: var(--ink-2); }
+.board-heading .btn-row, .board-starters .btn-row { margin: 0; }
+.board-toolbar, .board-pen-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.board-toolbar { margin: 24px 0 10px; }
+.board-toolbar label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.board-toolbar select { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--paper); min-height: 44px; }
+.teaching-board .btn { min-height: 44px; }
+.board-save { font-size: .9rem; color: var(--ink-2); margin: 12px 0; }
+.board-paper { padding: 24px; border: 1px solid #d2dace; border-top: 5px solid #173f2d; background: #fffdf7; color: #173f2d; border-radius: 14px; box-shadow: 0 8px 30px #173f2d0a; }
+.board-title-label, .board-field { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-weight: 700; }
+.board-title-label { margin-bottom: 24px; }
+.board-title-label span, .board-field > span { font-size: 1rem; }
+.board-title-label input { border: 0; border-bottom: 1px solid #d2dace; padding: 8px 0 12px; font-size: 1.5rem; font-weight: 700; background: transparent; width: 100%; }
+.board-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.board-field textarea { display: block; width: 100%; min-height: 290px; resize: vertical; border: 1px solid #d2dace; border-radius: 10px; padding: 18px; font-family: system-ui, sans-serif; font-size: var(--board-size, 32px); line-height: 1.65; font-weight: 500; color: #173f2d; background: #fffefb; }
+.board-field textarea::placeholder, .board-title-label input::placeholder { color: #6a736b; opacity: 1; }
+.board-field textarea:focus-visible, .board-title-label input:focus-visible { outline: 3px solid #2459a6; outline-offset: 3px; }
+.board-notes { margin-top: 24px; }
+.board-notes textarea { min-height: 160px; font-size: max(22px, calc(var(--board-size) * .75)); }
+.board-drawing { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.board-drawing summary, .board-guide summary { font-weight: 700; cursor: pointer; min-height: 44px; display: list-item; align-content: center; }
+.board-pen-tools { margin: 12px 0; }
+.board-pen-tools [aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.board-pen-tools [data-board-pen="#2459a6"] { color: #2459a6; background: #f5f8ff; }
+.board-pen-tools [data-board-pen="#b83d2f"] { color: #b83d2f; background: #fff8f5; }
+.board-hint { font-size: .9rem; color: var(--ink-2); margin-bottom: 12px; }
+.board-drawing canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; border: 1px solid #d2dace; border-radius: 10px; background: #fffdf7; }
+.board-teacher-tools { margin-top: 28px; }
+.board-starters { padding: 22px; background: var(--surface-2); border-radius: 14px; }
+.board-starters h2 { font-size: 1.3rem; margin: 0 0 6px; }
+.board-guide { margin-top: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; }
+.board-guide ol { max-width: 850px; margin: 12px 0; }
+.board-guide li { margin: 12px 0; line-height: 1.7; }
+.board-guide p { max-width: 850px; margin-top: 14px; }
+.hide-english .board-english { display: none; }
+.hide-english .board-columns { grid-template-columns: 1fr; }
+.teaching-board.is-presenting { position: fixed; inset: 0; z-index: 500; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); padding: 24px max(20px, calc((100vw - 1280px) / 2)); }
+.is-presenting .board-teacher-tools { display: none; }
+@media (max-width: 700px) {
+  .board-columns { grid-template-columns: 1fr; }
+  .board-paper { padding: 16px; }
+  .board-field textarea { min-height: 220px; padding: 12px; }
+  .board-drawing { padding: 14px; }
+  .board-toolbar { gap: 12px; }
+}

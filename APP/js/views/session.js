@@ -447,6 +447,7 @@
       '<div class="runner-head runner-head-compact">' +
         '<p class="meta" style="margin:0"><strong>Week ' + session.week + ' \u00b7 ' + ui.esc(session.day) + ' \u00b7 Session ' + session.number + ' of 3</strong> \u2014 ' + ui.esc(session.focus) + '</p>' +
         '<div class="runner-head-actions">' +
+          '<a class="cta-link" href="#/board">Teaching Board</a>' +
           (canEdit ? '<button class="icon-btn lesson-edit-jump-btn" type="button" data-open-lesson-edits="true" title="Edit Malagasy &amp; phonetics for this lesson">\u270E<span>Manual edits (this lesson)</span></button>' : '') +
           '<a class="cta-link" href="#/course/' + session.week + '">Week ' + session.week + ' outline</a>' +
         '</div>' +

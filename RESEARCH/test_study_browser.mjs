@@ -98,6 +98,37 @@ try {
     })`);
     await evaluate('document.fonts.ready.then(() => true)');
   };
+  // Release regression checks: Today stays small and secondary views are lazy.
+  await navigate('#/today');
+  assert.equal(await evaluate('Salama.core.state.prefs.recordedVoice'), 'human');
+  assert.equal(await evaluate("document.querySelectorAll('script[src*=\"js/views/\"]').length"), 1);
+  assert.equal(await evaluate("document.querySelectorAll('main .panel').length"), 3);
+  assert.equal(await evaluate("document.activeElement.id"), 'main');
+  assert(await evaluate("document.getElementById('routeAnnouncement').textContent.includes('Salama')"));
+  assert(await evaluate("document.querySelector('main').textContent.includes('Hear My Voice')"));
+  await navigate('#/course');
+  assert.equal(await evaluate('document.title'), 'Course · Salama!');
+  await evaluate("document.querySelector('.skip-link').click()");
+  assert.equal(await evaluate('location.hash'), '#/course', 'Skip link must not change lessons');
+  assert.equal(await evaluate('document.activeElement.id'), 'main');
+  await evaluate("document.querySelector('#syllabusMenuBtn').click()");
+  assert.equal(await evaluate('document.activeElement.id'), 'closeSyllabusDrawerBtn');
+  await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+  assert.equal(await evaluate('document.activeElement.id'), 'syllabusMenuBtn');
+  assert.equal(await evaluate('document.querySelector("#headerSyllabusDrawer").hidden'), true);
+  await navigate('#/settings');
+  await evaluate("document.querySelector('[data-set-inline-edit=on]').click()");
+  assert.equal(await evaluate('Salama.core.state.prefs.showInlineEdit'), true);
+  await evaluate("document.querySelector('[data-set-inline-edit=on]').click()");
+  assert.equal(await evaluate('Salama.core.state.prefs.showInlineEdit'), true, 'Edit ON is idempotent');
+  await evaluate("document.querySelector('[data-font=gloock]').click()");
+  assert(await evaluate("Boolean(document.querySelector('#font-gloock'))"));
+  await navigate('#/record/salama');
+  assert(await evaluate("document.querySelector('#studioRecordBtn').textContent.includes('My Voice')"));
+  assert(await evaluate("document.querySelector('main').textContent.includes('Hear My Voice')"));
+  assert(await evaluate("document.querySelector('main').textContent.includes('Upload Audio')"));
+  console.log('PASS: calm Today, recording-only default, lazy routes, titles, announcements, syllabus focus, editor and recorder.');
+
   // Use real emulated CSS viewports, not a clipped screenshot of Chrome's
   // minimum native window width on macOS.
   await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });

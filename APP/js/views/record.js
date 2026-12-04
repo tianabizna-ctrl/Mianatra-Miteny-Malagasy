@@ -108,7 +108,7 @@
       (inIframe
         ? '<div style="background:#FFF3CD;border:1px solid #F2B705;border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
             '<span style="font-size:0.92rem;color:#3d2c00"><strong>Tip:</strong> If your browser blocks the microphone inside this preview frame, open the recorder in a full tab:</span>' +
-            '<a class="btn btn-sm" href="https://tianabizna-ctrl.github.io/Mianatra-Miteny-Malagasy/?v=4.3.8#/record/' + ui.esc(shortId) + '" target="_blank" rel="noopener">Open Recorder in Full Tab &nearr;</a>' +
+            '<a class="btn btn-sm" href="#/record/' + ui.esc(shortId) + '" target="_blank" rel="noopener">Open Recorder in Full Tab &nearr;</a>' +
           '</div>'
         : '') +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">' +
@@ -121,7 +121,7 @@
         '<div>' +
           (hasCustom
             ? '<span class="checked" style="font-size:0.95rem;padding:6px 12px;background:#e5f7ed;border-radius:999px;display:inline-block">\u2713 Your Voice Recorded &amp; Active</span>'
-            : '<span class="meta" style="padding:6px 12px;background:var(--surface-2,#f3ead8);border-radius:999px;display:inline-block">Currently using default voice</span>') +
+            : '<span class="meta" style="padding:6px 12px;background:var(--surface-2,#f3ead8);border-radius:999px;display:inline-block">Not recorded yet</span>') +
         '</div>' +
       '</div>' +
 
@@ -130,7 +130,7 @@
           '\u25CF <span>' + (hasCustom ? 'Re-record My Voice' : 'Click to Record My Voice') + '</span>' +
         '</button>' +
         '<button class="btn btn-secondary btn-lg" type="button" data-speak="' + ui.esc(entry.mg) + '" data-word-id="' + ui.esc(shortId) + '">' +
-          ui.icon('play') + '<span>' + (hasCustom ? 'Play My Recording' : 'Hear Current Audio') + '</span>' +
+          ui.icon('play') + '<span>' + (hasCustom ? 'Hear My Voice' : 'Check for recording') + '</span>' +
         '</button>' +
         '<label class="btn btn-quiet" style="cursor:pointer">' +
           ui.icon('download') + '<span>Or Upload Audio File (.wav / .mp3 / .m4a)</span>' +
@@ -142,7 +142,7 @@
             '<button class="btn btn-quiet btn-sm" type="button" data-studio-clear="' + ui.esc(key) + '">Reset to default</button>'
           : '') +
       '</div>' +
-      '<p class="meta" style="margin:14px 0 0">1. Click <strong>\u25CF Click to Record My Voice</strong> and allow microphone access. &nbsp;2. Say <strong lang="mg">\u201c' + ui.esc(entry.mg) + '\u201d</strong> clearly, then click <strong>Stop recording</strong>. &nbsp;3. <strong>That\u2019s it!</strong> The app automatically trims silence, plays back your voice, and <strong>auto-publishes your recording directly to the live site &amp; GitHub</strong> in the background (no manual download/upload needed)!</p>' +
+      '<p class="meta" style="margin:14px 0 0">1. Click <strong>Record My Voice</strong> and allow microphone access. 2. Say <strong lang="mg">\u201c' + ui.esc(entry.mg) + '\u201d</strong>, then click <strong>Stop recording</strong>. 3. Hear your recording and download a backup. It is saved in this browser; configured publishing may also sync it. Check the sync result before expecting it on other devices.</p>' +
     '</section>';
   }
 

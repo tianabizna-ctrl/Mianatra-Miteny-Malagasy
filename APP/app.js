@@ -7,6 +7,26 @@
 
   var core = S.core;
   var ui = S.ui;
+  var loadingViews = {};
+  var renderId = 0;
+  var routeFiles = {
+    course:'course', session:'session', review:'review', quiz:'quiz', dictionary:'words',
+    words:'words', reference:'library', dialogue:'words', edit:'edit', progress:'progress',
+    settings:'settings', record:'record', board:'board', learn:'study-hub', skills:'study-hub', study:'study-lesson'
+  };
+  async function loadView(parts) {
+    if (parts[0] === 'study') await loadView(['learn']);
+    var file = parts[0] === 'reference' && ['words','dictionary','phrases'].indexOf(parts[1] || 'words') !== -1 ? 'words' : routeFiles[parts[0]];
+    if (!file) return Promise.resolve();
+    if (!loadingViews[file]) loadingViews[file] = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'js/views/' + file + '.js?v=' + window.SALAMA_VERSION;
+      script.onload = resolve;
+      script.onerror = function () { delete loadingViews[file]; script.remove(); reject(new Error('Could not load ' + file)); };
+      document.body.appendChild(script);
+    });
+    return loadingViews[file];
+  }
 
   function parseHash() {
     var raw = location.hash.replace(/^#\/?/, '');
@@ -37,10 +57,24 @@
     });
   }
 
-  function render() {
+  async function render() {
+    var id = ++renderId;
     var parts = parseHash();
-    var view = pickView(parts);
     var main = document.getElementById('main');
+    main.setAttribute('aria-busy', 'true');
+    try { await loadView(parts); }
+    catch (error) {
+      if (id !== renderId) return;
+      main.innerHTML = '<div class="view-narrow"><h1>This screen could not load</h1><p>Please reconnect and try again.</p><a class="btn" href="#/today">Back to Today</a></div>';
+      main.removeAttribute('aria-busy');
+      main.focus();
+      document.title = 'Screen unavailable · Salama!';
+      var failedAnnouncement = document.getElementById('routeAnnouncement');
+      if (failedAnnouncement) failedAnnouncement.textContent = 'Screen unavailable. Reconnect and try again.';
+      return;
+    }
+    if (id !== renderId) return;
+    var view = pickView(parts);
     var html;
 
     try {
@@ -57,6 +91,14 @@
     markNav(view);
     resumeChip(parts);
     closeHeaderSyllabus();
+    main.removeAttribute('aria-busy');
+    var heading = main.querySelector('h1, h2');
+    var title = heading ? heading.textContent.trim() : (core.STEP_NAMES[parts[2]] || parts[0]);
+    if (parts[0] === 'session') title = 'Lesson ' + parts[1] + ' · ' + (parts[2] || 'Dialogue') + ' · ' + title;
+    document.title = title + ' · Salama!';
+    var announcement = document.getElementById('routeAnnouncement');
+    if (announcement) announcement.textContent = title;
+    main.focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
 
@@ -106,12 +148,13 @@
     '</div>';
   }
 
-  function closeHeaderSyllabus() {
+  function closeHeaderSyllabus(restoreFocus) {
     try {
       var drawer = document.getElementById('headerSyllabusDrawer');
       var btn = document.getElementById('syllabusMenuBtn');
       if (drawer) drawer.hidden = true;
       if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus === true && btn) btn.focus();
     } catch (e) {}
   }
 
@@ -126,9 +169,12 @@
         drawer.hidden = false;
         if (btn) btn.setAttribute('aria-expanded', 'true');
         var closeBtn = document.getElementById('closeSyllabusDrawerBtn');
-        if (closeBtn) closeBtn.addEventListener('click', closeHeaderSyllabus);
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () { closeHeaderSyllabus(true); });
+          closeBtn.focus();
+        }
       } else {
-        closeHeaderSyllabus();
+        closeHeaderSyllabus(true);
       }
     } catch (e) {}
   }
@@ -227,12 +273,6 @@
     } catch (e) { /* chip is a convenience only */ }
   }
 
-  /* ---------------- versions ---------------- */
-  // One number for the service worker cache, the About panel and the state key.
-  // It used to be typed into three files and drifted; sw.js reads the same
-  // string from here via data/content.js's meta.version.
-  var VERSION = '3.1';
-
   /* ---------------- header chrome ---------------- */
   var SIZE_LABEL = ['normal', 'large', 'larger'];
 
@@ -251,10 +291,18 @@
   }
 
   function bindChrome() {
-    var syllabusBtn = document.getElementById('syllabusMenuBtn');
-    if (syllabusBtn) {
-      syllabusBtn.addEventListener('click', toggleHeaderSyllabus);
-    }
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.skip-link')) {
+        event.preventDefault();
+        document.getElementById('main').focus();
+        return;
+      }
+      if (event.target.closest('#syllabusMenuBtn')) toggleHeaderSyllabus();
+    });
+    document.addEventListener('keydown', function (event) {
+      var drawer = document.getElementById('headerSyllabusDrawer');
+      if (event.key === 'Escape' && drawer && !drawer.hidden) { closeHeaderSyllabus(true); event.preventDefault(); }
+    });
 
     var headerSel = document.getElementById('headerSessionSelect');
     if (headerSel) {
@@ -280,9 +328,6 @@
       soundBtn.addEventListener('click', function () {
         core.setPref('autoplay', !core.state.prefs.autoplay);
         syncChrome();
-        if (!S.speech.ttsAvailable()) {
-          ui.toast('This browser has no speech voice; session recordings still play.');
-        }
       });
     }
 
@@ -296,31 +341,33 @@
     bindChrome();
     syncChrome();
 
-    // Say once, plainly, why a phone can be silent even though the app is not:
-    // the iOS silent switch mutes speechSynthesis but not audio elements.
-    if (!S.speech.ttsAvailable() && !core.state.prefs.noVoiceNotice) {
-      core.setPref('noVoiceNotice', true);
-      ui.toast('No speech voice found: recorded audio will still play.');
-    }
     window.addEventListener('hashchange', render);
     render();
 
-    if ('caches' in window) {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (k) {
-          if (k !== 'salama-v4.6.8') caches.delete(k);
-        });
-      }).catch(function () {});
-    }
-
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      var refreshing = false;
+      var updating = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (refreshing) return;
-        refreshing = true;
-        location.reload();
+        if (updating) location.reload();
       });
-      navigator.serviceWorker.register('sw.js?v=4.6.8').then(function (registration) {
+      navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function (registration) {
+        function offerUpdate() {
+          if (!registration.waiting || !navigator.serviceWorker.controller) return;
+          var notice = document.getElementById('updateNotice');
+          notice.hidden = false;
+          document.getElementById('applyUpdate').onclick = function () {
+            // Never interrupt an in-progress microphone recording.
+            if (S.speech.isRecording && S.speech.isRecording()) { ui.toast('Finish your recording before updating.'); return; }
+            if (!registration.waiting) { notice.hidden = true; return; }
+            updating = true;
+            registration.waiting.postMessage({type:'SKIP_WAITING'});
+          };
+          document.getElementById('dismissUpdate').onclick = function () { notice.hidden = true; };
+        }
+        offerUpdate();
+        registration.addEventListener('updatefound', function () {
+          var worker = registration.installing;
+          if (worker) worker.addEventListener('statechange', function () { if (worker.state === 'installed') offerUpdate(); });
+        });
         if (registration && typeof registration.update === 'function') {
           registration.update();
         }
