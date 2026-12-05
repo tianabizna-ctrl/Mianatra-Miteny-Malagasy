@@ -7,7 +7,7 @@ The 12-week, 36-session beginner course has 2,198 dictionary entries,
 with a bilingual Skills menu and saved reading, writing and drill progress.
 Static files only: no build step, no dependencies at runtime, no server logic.
 
-<sub>UI version 4.7.0 · December 2026 · part of the Vahiny Mianatra Malagasy project</sub>
+<sub>UI version 4.7.1 · December 2026 · part of the Vahiny Mianatra Malagasy project</sub>
 
 ## Run it
 
@@ -118,4 +118,4 @@ phrasebook (CC BY-SA 3.0). Course publication permission is recorded in the
 integration guide. Original course PDFs, embedded recordings and full extracted
 text are not bundled into the public app.
 
-<!-- release --> Release 4.7.0
+<!-- release --> Release 4.7.1

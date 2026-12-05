@@ -140,4 +140,4 @@ Only the worker cleans old Salama caches. Optional precache files fail independe
 core failures retain the previous working release. Updates wait for **Update now**,
 keep cached audio and browser data, and do not reload during an active recording.
 
-<!-- release --> Release 4.7.0
+<!-- release --> Release 4.7.1

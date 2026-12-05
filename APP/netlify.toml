@@ -37,3 +37,9 @@
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
     Accept-Ranges = "bytes"
+
+[[headers]]
+  for = "/media/audio_custom/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+    Accept-Ranges = "bytes"

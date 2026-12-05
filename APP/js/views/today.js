@@ -17,7 +17,7 @@
       (pos ? 'Continue lesson' : 'Start lesson') + ' ' + ui.icon('arrow-right') + '</a></div></section>' +
       (word ? '<section class="panel today-sound"><p class="section-eyebrow">ONE PHRASE TO TRY</p><h2 lang="mg">' + ui.esc(word.mg) + '</h2>' +
         ui.pronunciation(word) + '<p class="lead">' + ui.esc(word.en) + '</p><div class="btn-row">' + ui.speakButtons(word.mg, {wordId:word.id}) +
-        '</div><p class="meta">Your recordings play first. Native-speaker review is in progress.</p></section>' : '') +
+        '</div><p class="meta">Your recordings play first. Tiana’s Malagasy review is still in progress.</p></section>' : '') +
       '<section class="panel"><h2>Your progress</h2><p>' + count + ' of ' + total + ' sessions complete</p>' +
       '<progress aria-label="Completed sessions" value="' + count + '" max="' + total + '">' + count + '/' + total + '</progress>' +
       '<div class="btn-row"><a class="btn btn-secondary" href="#/progress">View progress</a></div></section></div>';

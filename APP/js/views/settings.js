@@ -61,15 +61,15 @@
   }
 
   var RECORDED_VOICES = [
-    ['abidi', 'Abidi — Malagasy Neural Voice (22 kHz)'],
-    ['coral', 'OpenAI gpt-4o-mini-tts — "Coral" (Warm female)'],
-    ['sage', 'OpenAI gpt-4o-mini-tts — "Sage" (Calm)'],
-    ['ash', 'OpenAI gpt-4o-mini-tts — "Ash" (Male)'],
-    ['mms', 'Meta MMS — Malagasy TTS (16 kHz)']
+    ['abidi', 'Archived generated audio — Abidi (22 kHz)'],
+    ['coral', 'Archived generated audio — voice A'],
+    ['sage', 'Archived generated audio — voice B'],
+    ['ash', 'Archived generated audio — voice C'],
+    ['mms', 'Archived generated audio — Meta MMS (16 kHz)']
   ];
 
   function recordedVoiceChips() {
-    var current = core.state.prefs.recordedVoice || 'abidi';
+    var current = core.state.prefs.recordedVoice || 'human';
     return RECORDED_VOICES.map(function (pair) {
       return '<button class="chip" type="button" data-recorded-voice="' + pair[0] + '" aria-pressed="' +
         (current === pair[0] ? 'true' : 'false') + '">' + ui.esc(pair[1]) + '</button>';
@@ -95,7 +95,7 @@
       : '';
     return '<select id="voiceURI" aria-label="Voice">' +
       '<option value=""' + (!current || current === 'abidi' ? ' selected' : '') + '>' +
-        'Abidi — Malagasy Neural Voice (Artifisialy, 22 kHz) — Default</option>' +
+        'My Recorded Voice — Default</option>' +
       fallbackOptions +
       '</select>';
   }
@@ -182,10 +182,10 @@
       '</div>' +
 
       '<section class="panel"><h2>Review in progress</h2>' +
-        '<p>The app owner is a native Malagasy speaker and is reviewing the material. This review is not yet complete.</p>' +
+        '<p>Tiana, the app owner, is a native Malagasy speaker and is reviewing every entry by hand. The review is active and not yet finished.</p>' +
         '<ul><li>Written Malagasy: partially reviewed; corrections continue.</li>' +
         '<li>Pronunciation transcriptions: partially reviewed; unverified hints remain approximate.</li>' +
-        '<li>AI audio: review incomplete. AI-generated Malagasy audio, with learner-recording support, remains in the asset library; the default mode uses your recordings only.</li></ul>' +
+        '<li>Audio: the teaching voice is Tiana’s own recording. Older generated clips stay in the asset library as archived fallback material only, and are never presented as native speech.</li></ul>' +
         '<p>' + ui.esc(report.note) + '</p></section>' +
 
       '<h2>Your data</h2>' +

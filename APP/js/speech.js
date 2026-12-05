@@ -1,5 +1,9 @@
 /* ============================================================
-   Speech: recorded clips first, then a Malagasy-aware fallback voice.
+   Speech: Tiana's own recordings first, then a Malagasy-aware fallback.
+
+   The teaching voice is the owner's recorded Malagasy. In the default
+   human-only mode a missing clip stays silent and the UI asks for a
+   recording; it never substitutes generated audio for native speech.
 
    Malagasy has no installed system voice on any current phone or
    desktop. This module therefore does three things, in order:
